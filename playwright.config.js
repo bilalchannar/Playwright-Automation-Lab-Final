@@ -3,12 +3,13 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
 
+  globalSetup: process.env.NETBOX_DEMO === '0' ? undefined : './fixtures/demo-setup.js',
   testDir: './tests',
 
   // Overall test and assertion timeouts (tuned for external demo server)
-  timeout: 60_000,
+  timeout: 120_000,
   expect: {
-    timeout: 10_000,
+    timeout: 20_000,
   },
 
   // Run tests sequentially within a file to avoid overwhelming demo.netbox.dev
@@ -28,7 +29,7 @@ export default defineConfig({
 
   // Shared settings
   use: {
-    actionTimeout: 15_000,
+    actionTimeout: 30000,
     navigationTimeout: 45_000,
     trace: 'on-first-retry',
     screenshot: 'on',

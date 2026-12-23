@@ -16,11 +16,11 @@ test.describe('NetBox Authentication Tests', () => {
         const password = page.locator('//input[@id="id_password"]');
         const signInButton = page.locator('button[type="submit"]');
 
-        await username.fill('bilal_tariq');
-        await password.fill('bilal_tariq');
+        await username.fill(process.env.NETBOX_USER);
+        await password.fill(process.env.NETBOX_PASSWORD);
 
-        await expect(username).toHaveValue('bilal_tariq');
-        await expect(password).toHaveValue('bilal_tariq');
+        await expect(username).toHaveValue(process.env.NETBOX_USER);
+        await expect(password).toHaveValue(process.env.NETBOX_PASSWORD);
 
         await signInButton.click();
 
@@ -47,7 +47,7 @@ test.describe('NetBox Authentication Tests', () => {
     test('Verify Dashboard User Name @regression', async ({ page }) => {
 
         await expect(page.locator('html'))
-            .toHaveAttribute('data-netbox-user-name', 'bilal_tariq');
+            .toHaveAttribute('data-netbox-user-name', process.env.NETBOX_USER);
 
     });
 

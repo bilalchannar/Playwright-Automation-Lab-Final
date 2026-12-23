@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const testData = [
-  { username: 'bilal_tariq', password: 'bilal_tariq', expected: 'success' },
+  { username: process.env.NETBOX_USER, password: process.env.NETBOX_PASSWORD, expected: 'success' },
   { username: 'wrong_user', password: 'wrong_pass', expected: 'failure' }
 ];
 
@@ -16,6 +16,7 @@ for (const data of testData) {
     if (data.expected === 'success') {
       await expect(page).toHaveURL('https://demo.netbox.dev/');
     } else {
+      await expect(page.getByRole('listitem').filter({hasText: /correct username and password/i})).toBeVisible();
       await expect(page).toHaveURL(/login/);
     }
   });

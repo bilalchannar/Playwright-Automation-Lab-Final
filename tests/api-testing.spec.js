@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('API Testing - JSONPlaceholder', () => {
+test.describe('API Testing - JSONPlaceholder @api', () => {
 
   test('GET - Retrieve posts', async ({ request }) => {
     const response = await request.get('https://jsonplaceholder.typicode.com/posts/1');

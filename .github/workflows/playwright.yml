@@ -11,7 +11,7 @@ jobs:
   playwright-tests:
     name: Run Playwright Test Suite
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
       - name: Checkout repository
@@ -30,7 +30,7 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Execute complete Playwright test suite
-        run: npx playwright test --update-snapshots
+        run: npx playwright test --update-snapshots=none
 
       - name: Upload Playwright HTML report
         uses: actions/upload-artifact@v4
