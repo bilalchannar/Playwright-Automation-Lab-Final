@@ -1,52 +1,47 @@
 
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage.js';
+import { DashboardPage } from '../pages/DashboardPage.js';
 
 test.describe('NetBox Authentication Tests', () => {
+
+    let loginPage;
+    let dashboardPage;
 
     // Runs before every test
     test.beforeEach(async ({ page }) => {
 
-        await page.goto('https://demo.netbox.dev/login/?next=/');
+        loginPage = new LoginPage(page);
+        dashboardPage = new DashboardPage(page);
 
-        await expect(
-            page.getByRole('heading', { name: 'Log In' })
-        ).toBeVisible();
+        await loginPage.open();
 
-        const username = page.locator('#id_username');
-        const password = page.locator('//input[@id="id_password"]');
-        const signInButton = page.locator('button[type="submit"]');
+        await expect(loginPage.heading).toBeVisible();
 
-        await username.fill(process.env.NETBOX_USER);
-        await password.fill(process.env.NETBOX_PASSWORD);
+        await loginPage.fillCredentials(process.env.NETBOX_USER, process.env.NETBOX_PASSWORD);
 
-        await expect(username).toHaveValue(process.env.NETBOX_USER);
-        await expect(password).toHaveValue(process.env.NETBOX_PASSWORD);
+        await expect(loginPage.username).toHaveValue(process.env.NETBOX_USER);
+        await expect(loginPage.password).toHaveValue(process.env.NETBOX_PASSWORD);
 
-        await signInButton.click();
+        await loginPage.signInButton.click();
 
         await expect(page).toHaveURL('https://demo.netbox.dev/');
 
-        await expect(
-            page.getByText('Welcome!', { exact: true })
-        ).toBeVisible();
+        await expect(dashboardPage.welcomeText).toBeVisible();
 
-        await expect(
-            page.getByRole('heading', { name: 'Log In' })
-        ).toBeHidden();
+        await expect(loginPage.heading).toBeHidden();
 
     });
 
-    test('Verify NetBox Dashboard @smoke', async ({ page }) => {
+    test('Verify NetBox Dashboard @smoke', async () => {
 
-        await expect(
-            page.getByText('Welcome!', { exact: true })
-        ).toBeVisible();
+        await expect(dashboardPage.welcomeText).toBeVisible();
 
     });
 
-    test('Verify Dashboard User Name @regression', async ({ page }) => {
+    test('Verify Dashboard User Name @regression', async () => {
 
-        await expect(page.locator('html'))
+        await expect(dashboardPage.htmlRoot)
             .toHaveAttribute('data-netbox-user-name', process.env.NETBOX_USER);
 
     });

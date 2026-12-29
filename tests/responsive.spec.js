@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage.js';
 
 const devices = [
   { name: 'Desktop', width: 1280, height: 720 },
@@ -13,13 +14,12 @@ for (const device of devices) {
       height: device.height
     });
 
-    await page.goto('https://demo.netbox.dev/login/?next=/');
+    const loginPage = new LoginPage(page);
+    await loginPage.open();
 
-    await expect(
-      page.getByRole('heading', { name: 'Log In' })
-    ).toBeVisible();
+    await expect(loginPage.heading).toBeVisible();
 
-    await expect(page.locator('#id_username')).toBeVisible();
-    await expect(page.locator('#id_password')).toBeVisible();
+    await expect(loginPage.username).toBeVisible();
+    await expect(loginPage.password).toBeVisible();
   });
 }

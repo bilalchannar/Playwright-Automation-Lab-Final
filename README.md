@@ -21,6 +21,14 @@ Each Windows browser compares the full login page to its own PNG under tests/vis
 
 GitHub Actions uses Windows to match the baseline platform. Local fonts and OS versions may still cause differences. The workflow will run on pushes and pull requests to main, or by manual dispatch. Include both new PNGs when committing.
 
+## Page objects and saved session
+
+The login, data-driven, responsive, auth-session and actions specs take their selectors from the classes in pages. pom.spec.js uses all five classes in one journey. LoginPage uses a CSS selector for the username and XPath for the password.
+
+auth-session.spec.js and actions.spec.js sign in once per browser in beforeAll and save the cookies under playwright/.auth. Their tests then start signed in. Git ignores that folder.
+
+actions.spec.js covers hover, keyboard input, checkboxes and a dropdown filter on the Sites page and top bar. It only reads data because the demo is shared.
+
 ## AI workflow
 
 Playwright CLI generated the three Codex agent definitions under .codex/agents and prompt templates under .codex/prompts. Each uses the Playwright test MCP server. The separate .mcp.json provides general browser automation for compatible clients. The local test MCP server returned planner, generator and test debugging tools and listed this suite through test_list.
@@ -38,7 +46,7 @@ Codex performed these steps directly. The named agent definitions can be invoked
 | Aspect | Existing manual test in data-driven.spec.js | Codex test in ai-login.spec.js |
 | --- | --- | --- |
 | Coverage | Valid and invalid input rows | Detailed invalid-login recovery checks |
-| Selectors | Inline CSS and button role | Reusable LoginPage fields and a scoped error locator |
+| Selectors | Inline CSS at first, now the shared LoginPage fields and error locator | Reusable LoginPage fields and a scoped error locator |
 | Original weakness | Login URL could match before submission completed | Generic error text matched both the inline error and toast |
 | Repair | Wait for the visible rejection before checking the URL | Filter list items by credential error text |
 | Maintenance | Easy to extend with another input row | Shared form selectors simplify UI updates |
@@ -52,6 +60,7 @@ The original AI assertion used getByText(/please enter a correct username and pa
     npx playwright test --grep @api
     npx playwright test --grep @ai
     npx playwright test pom.spec
+    npx playwright test actions.spec
 
 API tests use JSONPlaceholder. The network mock intercepts a NetBox status request. The two starter examples target playwright.dev. All other browser scenarios use demo.netbox.dev.
 

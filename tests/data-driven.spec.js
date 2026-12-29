@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage.js';
 
 const testData = [
   { username: process.env.NETBOX_USER, password: process.env.NETBOX_PASSWORD, expected: 'success' },
@@ -7,16 +8,15 @@ const testData = [
 
 for (const data of testData) {
   test(`Login test: ${data.expected}`, async ({ page }) => {
-    await page.goto('https://demo.netbox.dev/login/?next=/');
+    const loginPage = new LoginPage(page);
 
-    await page.locator('#id_username').fill(data.username);
-    await page.locator('#id_password').fill(data.password);
-    await page.getByRole('button', { name: 'Sign In' }).click();
+    await loginPage.open();
+    await loginPage.login(data.username, data.password);
 
     if (data.expected === 'success') {
       await expect(page).toHaveURL('https://demo.netbox.dev/');
     } else {
-      await expect(page.getByRole('listitem').filter({hasText: /correct username and password/i})).toBeVisible();
+      await expect(loginPage.credentialError).toBeVisible();
       await expect(page).toHaveURL(/login/);
     }
   });
